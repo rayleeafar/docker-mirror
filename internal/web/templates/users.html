@@ -1,0 +1,46 @@
+<h1>User Management</h1>
+
+<div class="card">
+    <h2>Create User</h2>
+    <form id="create-user-form"
+          hx-post="/api/users"
+          hx-target="#user-list"
+          hx-swap="innerHTML"
+          hx-on::after-request="if(event.detail.successful) { htmx.trigger('#user-list', 'load'); this.reset(); }">
+        <div class="form-group">
+            <label for="new-username">Username</label>
+            <input type="text" id="new-username" name="username" required>
+        </div>
+        <div class="form-group">
+            <label for="new-password">Password</label>
+            <input type="password" id="new-password" name="password" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Create User</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Users</h2>
+    <div id="user-list"
+         hx-get="/admin/users/list"
+         hx-trigger="load"
+         hx-swap="innerHTML">
+        {{template "users_list_content" .}}
+    </div>
+</div>
+
+<script>
+document.body.addEventListener('htmx:beforeRequest', function(evt) {
+    var token = getTokenFromCookie();
+    if (token) {
+        evt.detail.requestConfig.headers['Authorization'] = 'Bearer ' + token;
+    }
+});
+
+function getTokenFromCookie() {
+    var match = document.cookie.match(/session=([^;]+)/);
+    if (!match) return null;
+    var parts = match[1].split('|');
+    return parts.length >= 3 ? parts.slice(1, -1).join('|') : null;
+}
+</script>

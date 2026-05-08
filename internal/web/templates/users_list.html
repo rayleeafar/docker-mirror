@@ -1,0 +1,34 @@
+{{define "users_list_content"}}
+{{if .Users}}
+<table class="table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Username</th>
+            <th>Role</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{range .Users}}
+        <tr>
+            <td>{{.ID}}</td>
+            <td>{{.Username}}</td>
+            <td>{{.Role}}</td>
+            <td>
+                {{if ne .Role "admin"}}
+                <button class="btn btn-danger btn-sm"
+                        hx-delete="/api/users/{{.ID}}"
+                        hx-target="#user-list"
+                        hx-swap="innerHTML"
+                        hx-on::after-request="if(event.detail.successful) { htmx.trigger('#user-list', 'load'); }">Delete</button>
+                {{end}}
+            </td>
+        </tr>
+        {{end}}
+    </tbody>
+</table>
+{{else}}
+<p>No users found.</p>
+{{end}}
+{{end}}

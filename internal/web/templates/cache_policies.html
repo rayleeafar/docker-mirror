@@ -1,0 +1,30 @@
+{{define "cache_policies_content"}}
+{{if .Policies}}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Repository</th>
+            <th>TTL (seconds)</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{range .Policies}}
+        <tr>
+            <td>{{.Repository}}</td>
+            <td>{{.TTLSeconds}}</td>
+            <td>
+                <button class="btn btn-danger btn-sm"
+                        hx-delete="/api/cache/policies/{{.Repository}}"
+                        hx-target="#policy-list"
+                        hx-swap="innerHTML"
+                        hx-on::after-request="if(event.detail.successful) { htmx.trigger('#policy-list', 'load'); }">Delete</button>
+            </td>
+        </tr>
+        {{end}}
+    </tbody>
+</table>
+{{else}}
+<p>No cache policies configured. All repositories use the default TTL.</p>
+{{end}}
+{{end}}

@@ -1,0 +1,63 @@
+<h1>Cache Settings</h1>
+
+<div class="card">
+    <h2>Set Cache Policy</h2>
+    <form id="set-policy-form"
+          hx-put="/api/cache/policies"
+          hx-target="#policy-result"
+          hx-swap="innerHTML"
+          hx-on::after-request="if(event.detail.successful) { htmx.trigger('#policy-list', 'load'); this.reset(); }">
+        <div class="form-group">
+            <label for="repository">Repository</label>
+            <input type="text" id="repository" name="repository" placeholder="e.g., library/nginx" required>
+        </div>
+        <div class="form-group">
+            <label for="ttl_seconds">TTL (seconds)</label>
+            <input type="number" id="ttl_seconds" name="ttl_seconds" min="0" value="3600" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Set Policy</button>
+    </form>
+    <div id="policy-result" class="alert" style="display:none;"></div>
+</div>
+
+<div class="card">
+    <h2>Current Policies</h2>
+    <p>Default TTL: <strong>{{.DefaultTTL}}</strong> seconds</p>
+    <div id="policy-list"
+         hx-get="/admin/cache/policies/list"
+         hx-trigger="load"
+         hx-swap="innerHTML">
+        {{template "cache_policies_content" .}}
+    </div>
+</div>
+
+<script>
+document.body.addEventListener('htmx:beforeRequest', function(evt) {
+    var token = getTokenFromCookie();
+    if (token) {
+        evt.detail.requestConfig.headers['Authorization'] = 'Bearer ' + token;
+    }
+});
+
+document.body.addEventListener('htmx:afterRequest', function(evt) {
+    if (evt.detail.target.id === 'policy-result' && evt.detail.successful) {
+        var el = document.getElementById('policy-result');
+        el.textContent = 'Policy saved successfully.';
+        el.className = 'alert alert-success';
+        el.style.display = 'block';
+        setTimeout(function() { el.style.display = 'none'; }, 3000);
+    } else if (evt.detail.target.id === 'policy-result' && !evt.detail.successful) {
+        var el = document.getElementById('policy-result');
+        el.textContent = 'Failed to save policy.';
+        el.className = 'alert alert-error';
+        el.style.display = 'block';
+    }
+});
+
+function getTokenFromCookie() {
+    var match = document.cookie.match(/session=([^;]+)/);
+    if (!match) return null;
+    var parts = match[1].split('|');
+    return parts.length >= 3 ? parts.slice(1, -1).join('|') : null;
+}
+</script>

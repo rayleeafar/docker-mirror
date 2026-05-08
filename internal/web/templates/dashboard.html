@@ -1,0 +1,113 @@
+<h1>Dashboard</h1>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{.CacheBlobs}}</div>
+        <div class="stat-label">Cached Blobs</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{.CacheManifests}}</div>
+        <div class="stat-label">Cached Manifests</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{.CacheRepos}}</div>
+        <div class="stat-label">Repositories</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{printf "%.1f" .HitRatio}}%</div>
+        <div class="stat-label">Cache Hit Ratio</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{.CacheHits}}</div>
+        <div class="stat-label">Cache Hits</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{.CacheMisses}}</div>
+        <div class="stat-label">Cache Misses</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Storage</h2>
+    <table class="stat-table">
+        <tr>
+            <td>Total Cache Size</td>
+            <td><strong>{{.DiskUsageHuman}}</strong></td>
+        </tr>
+        <tr>
+            <td>Cache Size (metadata)</td>
+            <td><strong>{{.CacheSizeHuman}}</strong></td>
+        </tr>
+        <tr>
+            <td>Storage Path</td>
+            <td><code>{{.StoragePath}}</code></td>
+        </tr>
+    </table>
+</div>
+
+<div class="card">
+    <h2>System</h2>
+    <table class="stat-table">
+        <tr>
+            <td>Uptime</td>
+            <td><strong>{{.UptimeHuman}}</strong></td>
+        </tr>
+        <tr>
+            <td>Upstream Registry</td>
+            <td>
+                {{if .UpstreamOK}}
+                <span class="status-ok">● Online</span>
+                {{else}}
+                <span class="status-err">● Offline</span>
+                {{end}}
+            </td>
+        </tr>
+    </table>
+</div>
+
+<style>
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.stat-card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 1.25rem;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #1a1a2e;
+}
+.stat-label {
+    font-size: 0.8rem;
+    color: #888;
+    margin-top: 0.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.stat-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.stat-table td {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #eee;
+}
+.stat-table td:last-child {
+    text-align: right;
+}
+.status-ok {
+    color: #27ae60;
+    font-weight: 600;
+}
+.status-err {
+    color: #e74c3c;
+    font-weight: 600;
+}
+</style>
